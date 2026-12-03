@@ -41,7 +41,7 @@ const (
 	setupURL            = "setup.nekoria.pl"
 	appName             = "Nekoria"
 	protocolScheme      = "nekoria-player"
-	bootstrapperVersion = "2.0"
+	bootstrapperVersion = "2.3"
 )
 
 var setupHTTPClient = &http.Client{
@@ -865,6 +865,10 @@ func createDesktopFile() error {
 	}
 	desktopFilePath := filepath.Join(homeDir, ".local", "share", "applications", "nekoria-player.desktop")
 
+	if err := os.MkdirAll(filepath.Dir(desktopFilePath), 0755); err != nil {
+		return err
+	}
+
 	iconDir := filepath.Join(homeDir, ".local", "share", "icons")
 	if err := os.MkdirAll(iconDir, 0755); err != nil {
 		return err
@@ -888,6 +892,8 @@ MimeType=x-scheme-handler/%s;
 	if err := os.WriteFile(desktopFilePath, []byte(desktopContent), 0644); err != nil {
 		return err
 	}
+
+	_ = exec.Command("update-desktop-database", filepath.Dir(desktopFilePath)).Run()
 
 	return nil
 }
